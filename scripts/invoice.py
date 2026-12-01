@@ -33,7 +33,10 @@ def latest_invoice():
         invoice = read_json(file)
         return invoice["period"], invoice["number"], invoice.get("revision", 1)
 
-    return max((PRIVATE / "invoices").glob("*.json"), key=order)
+    files = list((PRIVATE / "invoices").glob("*.json"))
+    if not files:
+        sys.exit("No invoices in private/invoices. Copy example/ to private/ first (see README).")
+    return max(files, key=order)
 
 
 def file_name(invoice, profile):
