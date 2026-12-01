@@ -1,17 +1,16 @@
 // Invoice template: A4, 20 mm margins, content flows top to bottom.
 //
+// Compiled with the data folder as root, so all paths below are inside it.
 // Inputs (passed with --input):
-//   dir      data folder, relative to the project root, e.g. "private"
-//   invoice  invoice file name inside <dir>/invoices, without ".json"
+//   invoice  invoice file name inside invoices/, without ".json"
 //   title    PDF title (the output file name)
 
 #import "@preview/cades:0.3.1": qr-code
 
 // ---------- Data ----------
 
-#let dir = "/" + sys.inputs.dir
-#let profile = json(dir + "/profile.json")
-#let invoice = json(dir + "/invoices/" + sys.inputs.invoice + ".json")
+#let profile = json("/profile.json")
+#let invoice = json("/invoices/" + sys.inputs.invoice + ".json")
 #let client = profile.clients.at(invoice.client)
 
 // "payment": "usdc" uses a profile method as is.
@@ -63,7 +62,7 @@
 // "qr": "file.png" uses an image from the data folder, "qr": true generates one from the address.
 #let qr = {
   let source = payment.at("qr", default: none)
-  if type(source) == str { image(dir + "/" + source, width: 30mm) }
+  if type(source) == str { image("/" + source, width: 30mm) }
   else if source == true { qr-code(payment.address, width: 30mm) }
 }
 
@@ -97,7 +96,7 @@
   columns: (1fr, 1fr),
   column-gutter: gutter,
   align: horizon,
-  box(width: 28mm, height: 28mm, radius: 5pt, clip: true, image(dir + "/" + profile.logo, width: 100%, height: 100%)),
+  box(width: 28mm, height: 28mm, radius: 5pt, clip: true, image("/" + profile.logo, width: 100%, height: 100%)),
   grid(
     columns: (1fr, 1fr),
     column-gutter: gutter,

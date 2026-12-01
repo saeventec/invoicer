@@ -9,11 +9,13 @@ Generate invoice PDFs from JSON files with [Typst](https://typst.app).
 
 `private/` is ignored by git.
 
+To keep your data somewhere else (for example Google Drive), copy `.env.example` to `.env` and set `INVOICER_DATA`.
+
 ## Usage
 
 ```sh
-mise run new     # create next month's invoice in private/invoices/
-mise run build   # build the latest invoice into private/output/
+mise run new     # create next month's invoice in the data folder
+mise run build   # build the latest invoice into <data folder>/output/
 ```
 
 Build a specific invoice:

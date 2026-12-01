@@ -1,21 +1,29 @@
 """Invoice helper. Run it through mise:
 
-  mise run new            Create next month's invoice in private/invoices
-  mise run build [file]   Build a PDF (default: latest invoice in private)
+  mise run new            Create next month's invoice in the data folder
+  mise run build [file]   Build a PDF (default: latest invoice in the data folder)
+
+The data folder is INVOICER_DATA (set it in .env), or private/ by default.
 """
 
 import json
+import os
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PRIVATE = ROOT / "private"
+DATA = ROOT / os.environ.get("INVOICER_DATA", "private")
 
 
 def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def show(path):
+    """Path for messages: relative to the project when inside it."""
+    return path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
 
 
 def first_day(period):
@@ -33,9 +41,9 @@ def latest_invoice():
         invoice = read_json(file)
         return invoice["period"], invoice["number"], invoice.get("revision", 1)
 
-    files = list((PRIVATE / "invoices").glob("*.json"))
+    files = list((DATA / "invoices").glob("*.json"))
     if not files:
-        sys.exit("No invoices in private/invoices. Copy example/ to private/ first (see README).")
+        sys.exit(f"No invoices in {show(DATA / 'invoices')}. Copy example/ there first (see README).")
     return max(files, key=order)
 
 
@@ -59,11 +67,11 @@ def new():
         "items": [{**item, "hours": 0} if "hours" in item else item for item in last["items"]],
     }
 
-    path = PRIVATE / "invoices" / f"{invoice['period']}.json"
+    path = DATA / "invoices" / f"{invoice['period']}.json"
     if path.exists():
-        sys.exit(f"{path.relative_to(ROOT)} already exists")
+        sys.exit(f"{show(path)} already exists")
     path.write_text(json.dumps(invoice, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Created {path.relative_to(ROOT)}: fill in the hours and check the payment details")
+    print(f"Created {show(path)}: fill in the hours and check the payment details")
 
 
 def build(file):
@@ -72,18 +80,19 @@ def build(file):
     out = data_dir / "output" / f"{name}.pdf"
     out.parent.mkdir(exist_ok=True)
 
+    # The template is passed on stdin ("-") so the data folder can be Typst's root,
+    # wherever it is. Typst can then read only files inside the data folder.
     result = subprocess.run([
         "typst", "compile",
-        "--root", ROOT,
+        "--root", data_dir,
         "--font-path", ROOT / "fonts",
-        "--input", f"dir={data_dir.relative_to(ROOT).as_posix()}",
         "--input", f"invoice={file.stem}",
         "--input", f"title={name}",
-        ROOT / "template" / "invoice.typ", out,
-    ])
+        "-", out,
+    ], input=(ROOT / "template" / "invoice.typ").read_bytes())
     if result.returncode:
         sys.exit(1)
-    print(f"Built {out.relative_to(ROOT)}")
+    print(f"Built {show(out)}")
 
 
 if __name__ == "__main__":
