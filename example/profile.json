@@ -1,0 +1,38 @@
+{
+  "fileLabel": "Jane",
+  "logo": "logo.svg",
+  "currency": "€",
+  "rate": 50,
+  "sender": {
+    "name": "Jane Doe",
+    "address": "Lisbon, Portugal",
+    "email": "jane@example.com"
+  },
+  "clients": {
+    "acme": {
+      "name": "Acme GmbH",
+      "address": "Berlin, Germany",
+      "email": "billing@example.com"
+    }
+  },
+  "payments": {
+    "bank": {
+      "type": "bank",
+      "accountHolder": "Jane Doe",
+      "iban": "PT50 0000 0000 0000 0000 0000 0",
+      "bic": "EXAMPTPL",
+      "bankName": "Example Bank"
+    },
+    "paypal": {
+      "type": "paypal",
+      "email": "jane@example.com"
+    },
+    "usdc": {
+      "type": "crypto",
+      "currency": "USDC",
+      "network": "Ethereum - ERC20",
+      "address": "0x0000000000000000000000000000000000000000",
+      "qr": true
+    }
+  }
+}

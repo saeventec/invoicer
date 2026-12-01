@@ -1,0 +1,12 @@
+{
+  "number": 1,
+  "period": "2026-01",
+  "issueDate": "2026-02-01",
+  "client": "acme",
+  "payment": "bank",
+  "items": [
+    { "title": "Website redesign", "hours": 24.5 },
+    { "title": "Hosting support", "hours": 3.25, "rate": 40 },
+    { "title": "Service fee", "percent": 5 }
+  ]
+}
