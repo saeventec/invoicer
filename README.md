@@ -18,9 +18,10 @@ mise run new     # create next month's invoice in the data folder
 mise run build   # build the latest invoice into <data folder>/output/
 ```
 
-Build a specific invoice:
+Build a specific invoice by name, or by file path:
 
 ```sh
+mise run build 2026-06
 mise run build example/invoices/2026-01.json
 ```
 

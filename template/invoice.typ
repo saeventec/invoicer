@@ -74,6 +74,13 @@
 #let hairline = rgb("#E3E5E8")
 #let panel = rgb("#F3F4F6")
 #let gutter = 8mm
+#let card-inset = 16pt
+
+// The right-hand column (invoice details, "Billed to", second payment column) starts
+// at the same place everywhere. It fits two dates side by side: the longest,
+// "30 September 2026", is about 38.5 mm wide.
+#let side = 88mm
+#let two-columns = (1fr, side - card-inset)   // inside a card
 
 #set document(title: sys.inputs.at("title", default: "Invoice"), author: profile.sender.name)
 #set page(paper: "a4", margin: 20mm)
@@ -84,7 +91,7 @@
 
 #let label(body) = text(size: 8pt, fill: muted, tracking: 0.06em, upper(body))
 #let field(name, body) = stack(spacing: 8pt, label(name), body)
-#let card(body) = block(width: 100%, fill: panel, radius: 4pt, inset: 16pt, body)
+#let card(body) = block(width: 100%, fill: panel, radius: 4pt, inset: card-inset, body)
 #let party(p) = [*#p.name* \ #p.address \ #p.email]
 #let date(d) = d.display("[day padding:none] [month repr:long] [year]")
 #let pad(n, width) = "0" * (width - str(n).len()) + str(n)
@@ -93,13 +100,12 @@
 
 // Header: logo and invoice details. The details line up with "Billed to" below.
 #grid(
-  columns: (1fr, 1fr),
-  column-gutter: gutter,
+  columns: (1fr, side),
   align: horizon,
   box(width: 28mm, height: 28mm, radius: 5pt, clip: true, image("/" + profile.logo, width: 100%, height: 100%)),
   grid(
     columns: (1fr, 1fr),
-    column-gutter: gutter,
+    column-gutter: 6mm,
     row-gutter: 14pt,
     field("Period", strong(period.display("[month repr:long] [year]"))),
     field("Invoice no.", pad(invoice.number, 6)),
@@ -112,7 +118,7 @@
 
 // Sender and client
 #card(grid(
-  columns: (1fr, 1fr),
+  columns: two-columns,
   column-gutter: gutter,
   field("From", party(profile.sender)),
   field("Billed to", party(client)),
@@ -122,7 +128,7 @@
 
 // Items and total. Fixed column widths, so nothing moves between invoices.
 #table(
-  columns: (1fr, 28mm, 28mm, 30mm),
+  columns: (1fr, 28mm, 28mm, 32mm),
   inset: (x: 0pt, y: 10pt),
   align: (left, right, right, right),
   stroke: (_, y) => if y == 0 { (bottom: 1pt + ink) } else if y <= rows.len() { (bottom: 0.75pt + hairline) },
@@ -137,8 +143,8 @@
 
 // Payment: one column next to a QR code, two columns otherwise.
 // Long values (address, IBAN) always get a full row, so they never overflow.
-#let columns = if qr == none { 2 } else { 1 }
-#let wide(name, value) = grid.cell(x: 0, colspan: columns, field(name, value))
+#let columns = if qr == none { two-columns } else { (1fr,) }
+#let wide(name, value) = grid.cell(x: 0, colspan: columns.len(), field(name, value))
 
 #let payment-fields = if payment.type == "crypto" {
   (field("Method", payment.currency + " (" + payment.network + ")"),
@@ -157,7 +163,7 @@
 }
 
 #let fields = grid(
-  columns: (1fr,) * columns,
+  columns: columns,
   column-gutter: gutter,
   row-gutter: 14pt,
   ..payment-fields,

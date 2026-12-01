@@ -1,7 +1,7 @@
 """Invoice helper. Run it through mise:
 
   mise run new            Create next month's invoice in the data folder
-  mise run build [file]   Build a PDF (default: latest invoice in the data folder)
+  mise run build [name]   Build a PDF, e.g. "2026-06" (default: latest invoice)
 
 The data folder is INVOICER_DATA (set it in .env), or private/ by default.
 """
@@ -45,6 +45,16 @@ def latest_invoice():
     if not files:
         sys.exit(f"No invoices in {show(DATA / 'invoices')}. Copy example/ there first (see README).")
     return max(files, key=order)
+
+
+def find_invoice(name):
+    """A file path, or an invoice name in the data folder: '2026-06' -> invoices/2026-06.json"""
+    path = Path(name)
+    if not path.is_file():
+        path = DATA / "invoices" / f"{path.stem}.json"
+    if not path.is_file():
+        sys.exit(f"Invoice not found: {name}")
+    return path.resolve()
 
 
 def file_name(invoice, profile):
@@ -100,6 +110,6 @@ if __name__ == "__main__":
     if command == "new":
         new()
     elif command == "build":
-        build(Path(args[0]).resolve() if args else latest_invoice())
+        build(find_invoice(args[0]) if args else latest_invoice())
     else:
         sys.exit(__doc__)
